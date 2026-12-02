@@ -84,3 +84,7 @@ export PYTHONPATH=$PWD/comune      # gli script importano i moduli di comune/
 - Gli script si aspettano la struttura dei dati del progetto (`split.csv`, `master/capsule_master.csv`, cartelle delle foto), che non è inclusa.
 - Gli addestramenti su GPU sono stati eseguiti su un cluster SLURM; i percorsi personali sono sostituiti da segnaposto (`<utente>`, `$USER`).
 - FLUX.1 Kontext [dev], Stable Diffusion 2 inpainting e SAM 2.1 si scaricano dai rispettivi siti e sono soggetti alle loro licenze.
+
+## Licenza
+
+Il codice è distribuito con licenza MIT (vedi `LICENSE`). I modelli di terze parti usati (FLUX.1 Kontext [dev], Stable Diffusion 2, SAM 2.1, Ultralytics YOLO) restano soggetti alle rispettive licenze.
