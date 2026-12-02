@@ -1,10 +1,30 @@
-# Ispezione visiva di capsule di detersivo con YOLO – test fisso
+# Ispezione visiva di capsule di detersivo: YOLO a confronto con CenterNet, regressione logistica e CNN
 
-Codice del **test fisso** della tesi magistrale di **Andrea Fasano** (tirocinio, novembre 2026): il confronto controllato, con regole scritte prima dei risultati, tra modelli per il conteggio, lo stato (buona, rotta, vuota) e la stima del peso di capsule di detersivo fotografate dall'alto, e tra dati di addestramento reali e sintetici (FLUX.1 Kontext, metodo classico, DefectFill).
+Un sistema di visione artificiale che, da una sola foto dall'alto, **conta le capsule di detersivo, riconosce quelle difettose (rotte o vuote) e ne stima il peso** dalla bolla d'aria visibile nel film. Il progetto è nato da un tirocinio in ambito industriale ed è il cuore della mia tesi magistrale.
 
-> *English summary.* Code of the pre-registered "fixed test" of a master's thesis on visual inspection of liquid detergent pods: dataset split and synthetic data generation (FLUX.1 Kontext, classical copy-paste with SAM 2, a reimplementation of DefectFill), training of the compared models (YOLO26n, CenterNet-lite, handcrafted features + logistic regression, CNN from scratch, pretrained YOLO26n-cls), bubble-based weight estimation, and the evaluation scripts. Comments and documentation are in Italian.
+Più che un singolo modello, il repository contiene un **confronto controllato** tra approcci diversi, condotto con regole scritte prima di vedere i risultati (il "test fisso"):
 
-**Dati, foto e pesi dei modelli non sono inclusi** (le foto sono del tirocinio). Gli esperimenti precedenti al test fisso (ottobre 2026) non sono in questo repository.
+- **un modello unico contro due stadi:** YOLO26n, che trova e classifica le capsule in un solo passo, contro una pipeline rilevatore + classificatore con tre classificatori diversi: caratteristiche di colore e tessitura con regressione logistica, una CNN addestrata da zero e una CNN preaddestrata su ImageNet;
+- **due rilevatori:** YOLO preaddestrato contro una CenterNet leggera addestrata da zero;
+- **dati reali contro dati sintetici:** 9 dataset di addestramento, con immagini generate da **FLUX.1 Kontext**, da un metodo classico (segmentazione con **SAM 2** e copia-incolla) e da una mia reimplementazione di **DefectFill** (CVPR 2025) su Stable Diffusion 2 con LoRA;
+- **misura della bolla:** cerchi di Hough contro U-Net e YOLO-seg, con una regressione dalla bolla al peso.
+
+**Risultati principali**
+
+| | Risultato |
+| --- | --- |
+| Conteggio | YOLO conta esattamente 56–59 foto su 61, con 0,06 capsule di errore medio per foto |
+| Difetti | AUC 0,970 (CNN preaddestrata) e 0,956 (YOLO) sul test interno; 0,919 e 0,903 su un test esterno mai visto |
+| Dati sintetici | migliorano le condizioni simili all'addestramento ma non quelle nuove; il metodo classico è efficace quanto FLUX per sfondi e luci e migliore di DefectFill per i difetti |
+| Peso | errore medio di 0,127 g con la bolla misurata da YOLO-seg, alla pari con la misura a mano (0,120 g) |
+
+Il lavoro mette in luce anche i limiti del sistema, a partire dalla soglia di decisione, che va tarata per ogni condizione di luce e sfondo: sono discussi nella tesi e nei documenti in `docs/`.
+
+**Strumenti:** Python, PyTorch, Ultralytics YOLO26, scikit-learn, OpenCV, Hugging Face diffusers e PEFT, SAM 2, addestramento su cluster GPU (SLURM).
+
+> **English summary.** A computer vision system that counts liquid detergent pods from a single top-view photo, detects defective ones (torn or empty) and estimates their weight from the visible air bubble. Developed during an industrial internship as my master's thesis, it is built as a pre-registered comparison: one-stage YOLO26n versus two-stage pipelines (handcrafted features + logistic regression, CNN from scratch, ImageNet-pretrained CNN), pretrained YOLO versus a lightweight CenterNet trained from scratch, and real versus synthetic training data from FLUX.1 Kontext, classical SAM 2 copy-paste and my own reimplementation of DefectFill (Stable Diffusion 2 + LoRA). Best defect AUC: 0.970 on the internal test, 0.919 on an unseen external test; weight error 0.127 g. Comments and documentation are in Italian.
+
+**Dati, foto e pesi dei modelli non sono inclusi**: le foto appartengono al contesto del tirocinio. Gli esperimenti precedenti al test fisso (ottobre 2026) non sono in questo repository.
 
 ## Struttura
 
@@ -64,10 +84,3 @@ export PYTHONPATH=$PWD/comune      # gli script importano i moduli di comune/
 - Gli script si aspettano la struttura dei dati del progetto (`split.csv`, `master/capsule_master.csv`, cartelle delle foto), che non è inclusa.
 - Gli addestramenti su GPU sono stati eseguiti su un cluster SLURM; i percorsi personali sono sostituiti da segnaposto (`<utente>`, `$USER`).
 - FLUX.1 Kontext [dev], Stable Diffusion 2 inpainting e SAM 2.1 si scaricano dai rispettivi siti e sono soggetti alle loro licenze.
-
-## Risultati principali
-
-- **Conteggio:** YOLO conta esattamente 56–59 foto su 61 del test interno, con 0,06 capsule di errore medio per foto.
-- **Stato** (AUC buone contro difettose, test interno / esterno): C-CNNp 0,970 / 0,919; C-YOLO 0,956 / 0,903; C-LR 0,914 / 0,858; C-CNN0 0,839 / 0,668.
-- **Dati sintetici:** migliorano quasi sempre il test interno, ma sul test esterno aiutano solo C-CNN0. Il metodo classico è efficace quanto FLUX per i cambi di scena e migliore di DefectFill per i difetti.
-- **Peso:** con la bolla misurata da YOLO-seg l'errore medio è 0,127 g (0,120 g con la bolla disegnata a mano, 0,166 g senza bolla).
