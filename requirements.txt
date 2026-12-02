@@ -1,0 +1,19 @@
+# Versioni usate nel progetto (Python 3.13)
+ultralytics==8.4.175
+torch
+torchvision
+numpy
+pandas
+scipy
+scikit-learn
+scikit-image
+opencv-python
+pillow
+matplotlib
+joblib
+scikit-image
+# solo per i dati sintetici (sul cluster, GPU)
+diffusers==0.42.1
+transformers
+peft
+lpips

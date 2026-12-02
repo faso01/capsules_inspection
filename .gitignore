@@ -1,0 +1,26 @@
+# Dati, foto e modelli non sono nel repository (foto aziendali e pesi pesanti)
+*.jpg
+*.jpeg
+*.png
+*.mp4
+*.mov
+*.pt
+*.pth
+*.onnx
+*.joblib
+*.npz
+*.zip
+*.tar
+*.csv
+*.xlsx
+*.json
+*.json.gz
+runs/
+dati/
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# eccezione: i grafici dei risultati sono inclusi
+!5_risultati/grafici_soglia/*.png
